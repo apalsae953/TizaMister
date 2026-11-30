@@ -54,8 +54,8 @@ const DOCS: Record<string, { title: string; body: ReactNode }> = {
             alineaciones y sistemas.
           </li>
           <li>
-            <b>Datos técnicos:</b> los registros de acceso y la dirección IP que nuestro proveedor (Google Firebase)
-            necesita para prestar el servicio de forma segura.
+            <b>Datos técnicos:</b> los registros de acceso y la dirección IP que nuestros proveedores (Vercel y Google
+            Firebase) necesitan para prestar el servicio de forma segura.
           </li>
         </ul>
 
@@ -81,9 +81,10 @@ const DOCS: Record<string, { title: string; body: ReactNode }> = {
         <h2>5. Quién trata tus datos (proveedores)</h2>
         <p>
           Usamos los servicios de Google Firebase (Google Ireland Ltd. y Google LLC) para el inicio de sesión
-          (Authentication), la base de datos (Cloud Firestore) y el alojamiento de la web (Hosting). La base de datos
-          está alojada en la Unión Europea (Madrid). El inicio de sesión puede implicar transferencias a EE. UU.,
-          amparadas en el Marco de Privacidad de Datos UE-EE. UU. y en cláusulas contractuales tipo.
+          (Authentication) y la base de datos (Cloud Firestore), y Vercel Inc. para el alojamiento de la web. La base
+          de datos está alojada en la Unión Europea (Madrid). El inicio de sesión y el alojamiento de la web pueden
+          implicar transferencias a EE. UU., amparadas en el Marco de Privacidad de Datos UE-EE. UU. y en cláusulas
+          contractuales tipo.
         </p>
 
         <h2>6. Cuánto tiempo los conservamos</h2>

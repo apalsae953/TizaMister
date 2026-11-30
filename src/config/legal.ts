@@ -8,6 +8,6 @@ export const LEGAL = {
   ownerId: '[NIF/CIF]',
   ownerAddress: '[Domicilio a efectos de notificaciones]',
   contactEmail: '[correo de contacto para privacidad]',
-  website: 'https://tiza-alineaciones.web.app',
+  website: 'https://tizamister.vercel.app',
   lastUpdate: '30 de noviembre de 2026',
 } as const

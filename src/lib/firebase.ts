@@ -10,17 +10,32 @@ import {
 
 // ---------------------------------------------------------------------------
 // Inicialización de Firebase.
-// La configuración web de Firebase NO es secreta: lo que protege los datos son
-// las reglas de Firestore (firestore.rules), que solo dejan a cada usuario
-// acceder a lo suyo.
+// La configuración web de Firebase NO es secreta: Google la diseña para ir en
+// el código de la web (cualquiera puede verla en el navegador). Lo que protege
+// los datos son las reglas de Firestore (firestore.rules), que solo dejan a
+// cada usuario acceder a lo suyo, y los dominios autorizados de Authentication.
+//
+// Por eso va escrita aquí: la web funciona igual en Vercel, Firebase Hosting o
+// cualquier otro sitio sin configurar nada. Si algún día se usa otro proyecto
+// de Firebase, basta con poner las variables VITE_FIREBASE_* (ver .env.example).
 // ---------------------------------------------------------------------------
 
+/** Proyecto de Firebase de TizaMister ("tiza-alineaciones") */
+const PUBLIC_CONFIG = {
+  apiKey: 'AIzaSyDB1X1nO8ynMmfdoAynbZBnpBcuG96PD2I',
+  authDomain: 'tiza-alineaciones.firebaseapp.com',
+  projectId: 'tiza-alineaciones',
+  appId: '1:525222154153:web:5b311a182c217db5723eb8',
+  messagingSenderId: '525222154153',
+}
+
+const env = import.meta.env
 const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  apiKey: env.VITE_FIREBASE_API_KEY || PUBLIC_CONFIG.apiKey,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || PUBLIC_CONFIG.authDomain,
+  projectId: env.VITE_FIREBASE_PROJECT_ID || PUBLIC_CONFIG.projectId,
+  appId: env.VITE_FIREBASE_APP_ID || PUBLIC_CONFIG.appId,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || PUBLIC_CONFIG.messagingSenderId,
 }
 
 /** En desarrollo se puede trabajar contra los emuladores locales (sin tocar datos reales) */
