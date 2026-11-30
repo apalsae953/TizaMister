@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Campo, fichas de jugador y miniaturas
+   ========================================================================== */
+
+.pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 68 / 105;
+  border-radius: 16px;
+  /* Las fichas se dimensionan según el ancho del campo */
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pitch--half {
+  aspect-ratio: 68 / 75;
+}
+.pitch__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.22),
+    0 24px 50px -22px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.2s;
+}
+.pitch__grass {
+  fill: var(--pitch-grass);
+}
+.pitch__stripe {
+  fill: var(--pitch-a);
+}
+.pitch__stripe--alt {
+  fill: var(--pitch-b);
+}
+.pitch__lines {
+  fill: none;
+  stroke: var(--pitch-line);
+  stroke-width: 0.34;
+}
+.pitch__dot {
+  fill: var(--pitch-line);
+  stroke: none;
+}
+.pitch__layer {
+  position: absolute;
+  inset: 0;
+}
+.pitch.is-over .pitch__svg {
+  box-shadow:
+    0 0 0 2px var(--chalk),
+    0 24px 50px -22px rgba(0, 0, 0, 0.55);
+}
+.pitch.is-selecting {
+  cursor: copy;
+}
+
+/* ---- Ficha ---- */
+.token {
+  --tk: clamp(30px, 10.4cqw, 56px);
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* El centro del círculo es la posición del jugador; el nombre cuelga debajo */
+  transform: translate(-50%, calc(var(--tk) / -2));
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pitch--half .token {
+  --tk: clamp(30px, 9.2cqw, 54px);
+}
+/* El rival: un poco más pequeño y con el borde más suave, para distinguirlo */
+.token--rival {
+  --tk: clamp(27px, 9.2cqw, 50px);
+}
+.pitch--half .token--rival {
+  --tk: clamp(27px, 8.2cqw, 48px);
+}
+.token--rival .token__disc {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 3px 8px rgba(0, 0, 0, 0.32);
+}
+.token__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tk);
+  height: var(--tk);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--tk) * 0.46);
+  line-height: 1;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s;
+}
+.token__num {
+  font-variant-numeric: tabular-nums;
+  transform: translateY(1px);
+}
+.token__name {
+  max-width: calc(var(--tk) * 2.4);
+  margin-top: 4px;
+  padding: 2px 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(9, 13, 11, 0.76);
+  color: #f1f5f2;
+  font-size: clamp(10.5px, 2.9cqw, 13.5px);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.token__disc--empty {
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px dashed rgba(255, 255, 255, 0.78);
+  box-shadow: none;
+}
+.token__role {
+  color: #fff;
+  font-size: calc(var(--tk) * 0.32);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.token__badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tk) * 0.42);
+  height: calc(var(--tk) * 0.42);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: calc(var(--tk) * 0.28);
+  font-weight: 700;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35);
+}
+.token__badge--captain {
+  top: -6%;
+  right: -10%;
+  background: var(--chalk);
+  color: var(--chalk-ink);
+}
+.token__badge--out {
+  right: -10%;
+  bottom: -6%;
+  background: #ff5a4a;
+  color: #fff;
+}
+.token__badge--doubt {
+  right: -10%;
+  bottom: -6%;
+  background: #ffb547;
+  color: #1b1300;
+}
+.token:active .token__disc {
+  transform: scale(0.95);
+}
+.token:focus-visible .token__disc {
+  box-shadow:
+    0 0 0 3px var(--chalk),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.token--dragging {
+  opacity: 0.25;
+}
+.token--target {
+  z-index: 3;
+}
+.token--target .token__disc {
+  transform: scale(1.14);
+  box-shadow:
+    0 0 0 3px var(--chalk),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.token--selected .token__disc {
+  box-shadow:
+    0 0 0 3px var(--chalk),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+  animation: pulse-ring 1.3s ease-in-out infinite;
+}
+@media (hover: hover) and (pointer: fine) {
+  .token:hover .token__disc {
+    transform: scale(1.06);
+  }
+}
+
+/* Cuando el editor cambia de sistema, las fichas se deslizan */
+.pitch--morph .token,
+.pitch--hero .token {
+  transition:
+    left 0.45s var(--ease-out),
+    top 0.45s var(--ease-out);
+}
+.pitch--hero .token {
+  transition-duration: 0.8s;
+  cursor: default;
+}
+
+/* Ficha fantasma que sigue al dedo al arrastrar */
+.ghost {
+  --tk: 54px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  will-change: transform;
+}
+.ghost .token__disc {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 16px 32px rgba(0, 0, 0, 0.45);
+  transform: scale(1.06);
+}
+.ghost .token__name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  max-width: 140px;
+  margin-top: 6px;
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+
+.mini-disc {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+}
+
+/* ---- Miniatura ---- */
+/* El ancho lo pone cada contexto (tarjeta, rejilla, selector) */
+.thumb {
+  display: block;
+  height: auto;
+}
+.thumb__grass {
+  fill: var(--pitch-a);
+}
+.thumb__lines {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1;
+}
+.thumb__dot {
+  fill: #fff;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 0.8;
+}
+.thumb__dot--empty {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.3;
+  stroke-dasharray: 2 1.6;
+}

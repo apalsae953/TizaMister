@@ -1,0 +1,521 @@
+/* ==========================================================================
+   Editor de alineación (pantalla completa)
+   Móvil: barra arriba, campo, banquillo y herramientas abajo.
+   Escritorio: campo a la izquierda y banquillo/no convocados a la derecha.
+   ========================================================================== */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  /* minmax(0, 1fr): la fila de suplentes no puede ensanchar la pantalla */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  overflow: hidden;
+  background: var(--bg);
+  overscroll-behavior: none;
+}
+.editor > * {
+  min-width: 0;
+}
+.editor--system {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.editor__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: calc(var(--safe-top) + 6px) 6px 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+.editor__title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-align: left;
+}
+button.editor__title:active {
+  background: var(--surface-2);
+}
+.editor__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.editor__sub {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.editor__sub-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title-input {
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--line-strong);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  outline: none;
+}
+.title-input:focus {
+  border-bottom-color: var(--accent-text);
+}
+
+/* El campo ocupa el máximo posible sin deformarse */
+.editor__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 14px 16px 12px;
+  container-type: size;
+}
+.editor__pitch-wrap {
+  width: min(calc(100cqw - 8px), calc((100cqh - 26px) * 0.6476));
+}
+.editor__pitch-wrap--half {
+  width: min(calc(100cqw - 8px), calc((100cqh - 26px) * 0.9067));
+}
+
+/* Aviso de selección ("toca un hueco para…") */
+.hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 5px 5px 5px 14px;
+  border-radius: 999px;
+  background: var(--chalk);
+  color: var(--chalk-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+  animation: rise-in 0.2s var(--ease-out);
+}
+.hint > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hint__action {
+  flex: none;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  font-weight: 700;
+}
+.hint .hint__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: inherit;
+}
+
+/* Estado de guardado */
+.save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.save::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.save--ok {
+  color: var(--ok);
+}
+.save--saving {
+  color: var(--text-3);
+}
+.save--offline {
+  color: var(--warn);
+}
+
+/* ---- Banquillo ---- */
+.bench {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-elev);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.bench.is-ready {
+  background: color-mix(in srgb, var(--bg-elev) 90%, var(--chalk));
+}
+.bench.is-over {
+  background: var(--accent-soft);
+  box-shadow: inset 0 2px 0 var(--chalk);
+}
+.bench__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 2px;
+}
+.bench__title {
+  color: var(--text-3);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bench__title b {
+  margin-left: 2px;
+  color: var(--text);
+}
+.bench__list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 4px 16px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bench__list::-webkit-scrollbar {
+  display: none;
+}
+.bench__empty {
+  padding: 10px 0;
+  color: var(--text-3);
+  font-size: 14px;
+}
+.bench-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: grab;
+  /* El navegador hace el scroll horizontal; el gesto vertical es arrastrar */
+  touch-action: pan-x;
+  transition:
+    transform 0.12s var(--ease-out),
+    border-color 0.12s,
+    background-color 0.12s;
+}
+.bench-chip:active {
+  transform: scale(0.97);
+}
+.bench-chip.is-selected {
+  border-color: var(--chalk);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--chalk);
+}
+.bench-chip.is-dragging {
+  opacity: 0.3;
+}
+.bench-chip.is-muted {
+  opacity: 0.78;
+}
+.bench-chip__name {
+  max-width: 120px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.notes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: calc(100% - 32px);
+  margin: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: left;
+}
+.notes-card__text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+
+/* ---- Herramientas inferiores ---- */
+.editor__tools {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding-bottom: var(--safe-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+
+/* Fichas de abajo ("Tu equipo" y "Rival"): se arrastran al campo */
+.tool--source {
+  cursor: grab;
+  /* El arrastre es nuestro en todas las direcciones */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.source-disc {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.14s var(--ease-out);
+}
+.tool .source-disc svg {
+  color: inherit;
+}
+.tool--source .tool__label {
+  color: var(--text);
+}
+.tool--source:active .source-disc {
+  transform: scale(0.92);
+}
+.tool--source.is-dragging .source-disc {
+  opacity: 0.35;
+}
+
+/* Al arrastrar una ficha del campo, la barra se convierte en papelera */
+.trash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: var(--safe-bottom);
+  border-top: 2px dashed color-mix(in srgb, var(--danger) 65%, transparent);
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg-elev));
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 15px;
+  pointer-events: none;
+  animation: board-fade 0.14s var(--ease-out);
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.editor__tools.is-over .trash {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Campo vacío: indica qué hacer */
+.board-hint {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 76%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(9, 13, 11, 0.6);
+  color: #f1f5f2;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 5.4cqw, 24px);
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: board-fade 0.3s var(--ease-out);
+}
+.board-hint svg {
+  color: var(--chalk);
+  animation: nudge-down 1.4s ease-in-out infinite;
+}
+@keyframes board-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nudge-down {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-hint svg {
+    animation: none;
+  }
+}
+
+/* Hoja de "Tu equipo" / "Rival" */
+.side-sheet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.side-sheet__disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.side-sheet__text {
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.quick-edit {
+  margin-bottom: 14px;
+}
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 60px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.12s;
+}
+.tool:active {
+  background: var(--surface-2);
+}
+.tool svg {
+  color: var(--text);
+}
+.tool__label {
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tool--danger,
+.tool--danger svg {
+  color: var(--danger);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* ---- Escritorio ---- */
+@media (min-width: 960px) {
+  .editor--wide {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'bar bar'
+      'stage side'
+      'tools side';
+  }
+  .editor--wide .editor__bar {
+    grid-area: bar;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .editor--wide .editor__stage {
+    grid-area: stage;
+  }
+  .editor--wide .editor__tools {
+    grid-area: tools;
+    border-top: 0;
+    background: none;
+    padding: 0 24px 16px;
+    gap: 8px;
+  }
+  .editor--wide .tool {
+    flex-direction: row;
+    gap: 8px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .editor--wide .trash {
+    inset: 0 24px 16px;
+    padding-bottom: 0;
+    border: 2px dashed color-mix(in srgb, var(--danger) 65%, transparent);
+    border-radius: 12px;
+  }
+  .editor--wide .bench {
+    grid-area: side;
+    overflow-y: auto;
+    padding: 16px 0;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .editor--wide .bench__list {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .editor--wide .bench-chip {
+    touch-action: none;
+  }
+  .bench__out {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .editor__name {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- TizaMister: pizarra de entrenador. Tu jugador (O) y su desmarque en tiza amarilla, el rival (X) en blanco -->
+  <rect width="512" height="512" rx="112" fill="#0f1d17"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="36">
+    <path d="M310 298 402 390M402 298 310 390" stroke="#eef2ee"/>
+    <circle cx="166" cy="346" r="58" stroke="#d4f65a"/>
+    <path d="M182 242C194 170 264 140 378 151" stroke="#d4f65a"/>
+    <path d="M330 104 380 151 322 189" stroke="#d4f65a"/>
+  </g>
+</svg>

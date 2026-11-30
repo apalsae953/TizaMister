@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Base: reset y ajustes para que en el móvil se sienta como una app nativa
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Sin destello gris al tocar (cada control tiene su propio :active) */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Sin "tirar para recargar" ni rebote de toda la página */
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Toques inmediatos (sin el retraso de 300 ms del doble toque) */
+button,
+a,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Los controles no se seleccionan al mantener pulsado */
+button,
+[role='button'],
+.chip,
+.tool,
+.tabbar__link {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 16 px mínimo: evita que iOS haga zoom al escribir */
+input,
+textarea,
+select {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+
+svg {
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+.accent-text {
+  color: var(--accent-text);
+}
+
+.inline-icon {
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+/* Con una hoja abierta, el fondo no se desplaza */
+html.has-sheet body {
+  overflow: hidden;
+}
+
+/* Mientras se arrastra una ficha no se selecciona nada */
+html.is-dragging,
+html.is-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pulse-ring {
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(212, 246, 90, 0.35),
+      0 3px 8px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,161 @@
+rules_version = '2';
+
+// ---------------------------------------------------------------------------
+// Reglas de seguridad de TizaMister
+//
+// Principio: cada entrenador solo puede leer y escribir dentro de su propia
+// carpeta /users/{uid}. Nadie más (ni otros usuarios ni visitantes sin sesión)
+// puede ver ni tocar sus datos.
+//
+// Además se valida la forma de cada documento (campos permitidos, tipos y
+// tamaños) para que, aunque alguien manipule la app, no pueda guardar datos
+// basura ni documentos enormes. Los límites coinciden con src/domain/limits.ts.
+// ---------------------------------------------------------------------------
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ¿La petición la hace el dueño de esta carpeta?
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Documento tal y como quedaría después de la escritura
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function isModality(v) {
+      return v in ['f11', 'f8', 'f7', 'f5'];
+    }
+
+    function isColor(v) {
+      return v is string && v.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isOptionalId(v) {
+      return v == null || isText(v, 1, 40);
+    }
+
+    // createdAt se fija al crear y ya no cambia; updatedAt siempre es la hora
+    // del servidor. Así nadie puede falsear fechas.
+    function validTimes() {
+      return incoming().updatedAt == request.time
+        && (resource == null
+              ? incoming().createdAt == request.time
+              : incoming().createdAt == resource.data.createdAt);
+    }
+
+    // Comprueba que estén todos los campos obligatorios y ninguno más
+    function exactKeys(required, optional) {
+      return incoming().keys().hasAll(required)
+        && incoming().keys().hasOnly(required.concat(optional));
+    }
+
+    // ----- Perfil del entrenador -------------------------------------------
+    function validProfile() {
+      return exactKeys(['termsVersion', 'termsAcceptedAt', 'createdAt', 'updatedAt'], [])
+        && isText(incoming().termsVersion, 1, 20)
+        && incoming().termsAcceptedAt is timestamp
+        && validTimes();
+    }
+
+    // ----- Equipo ------------------------------------------------------------
+    function validTeam() {
+      return exactKeys(
+          ['name', 'modality', 'shirtColor', 'numberColor', 'gkColor', 'createdAt', 'updatedAt'],
+          [])
+        && isText(incoming().name, 1, 60)
+        && isModality(incoming().modality)
+        && isColor(incoming().shirtColor)
+        && isColor(incoming().numberColor)
+        && isColor(incoming().gkColor)
+        && validTimes();
+    }
+
+    // ----- Jugador -------------------------------------------------------------
+    function validPlayer() {
+      return exactKeys(
+          ['name', 'number', 'position', 'role', 'status', 'foot', 'notes', 'createdAt', 'updatedAt'],
+          [])
+        // El nombre es opcional: en la pizarra basta con el dorsal
+        && isText(incoming().name, 0, 40)
+        && (incoming().number == null
+              || (incoming().number is int && incoming().number >= 0 && incoming().number <= 99))
+        && incoming().position in ['POR', 'DEF', 'MED', 'DEL']
+        && isText(incoming().role, 0, 6)
+        && incoming().status in ['ok', 'doubt', 'injured', 'suspended', 'unavailable']
+        && (incoming().foot == null || incoming().foot in ['R', 'L', 'B'])
+        && isText(incoming().notes, 0, 300)
+        && validTimes();
+    }
+
+    // ----- Alineación ------------------------------------------------------------
+    // La pizarra puede empezar vacía (0 fichas). Las fichas del rival y su
+    // color son opcionales porque las alineaciones antiguas no los tienen.
+    function validLineup() {
+      return exactKeys(
+          ['name', 'modality', 'systemName', 'view', 'slots', 'bench', 'captainId',
+           'opponent', 'matchDate', 'notes', 'favorite', 'createdAt', 'updatedAt'],
+          ['rivals', 'rivalColor'])
+        && isText(incoming().name, 1, 80)
+        && isModality(incoming().modality)
+        && isText(incoming().systemName, 0, 40)
+        && incoming().view in ['full', 'half']
+        && incoming().slots is list
+        && incoming().slots.size() <= 11
+        && (!('rivals' in incoming()) || (incoming().rivals is list && incoming().rivals.size() <= 11))
+        && (!('rivalColor' in incoming()) || isColor(incoming().rivalColor))
+        && incoming().bench is list && incoming().bench.size() <= 40
+        && isOptionalId(incoming().captainId)
+        && isText(incoming().opponent, 0, 60)
+        && isText(incoming().matchDate, 0, 10)
+        && isText(incoming().notes, 0, 1000)
+        && incoming().favorite is bool
+        && validTimes();
+    }
+
+    // ----- Sistema propio ----------------------------------------------------------
+    function validSystem() {
+      return exactKeys(['name', 'modality', 'slots', 'createdAt', 'updatedAt'], [])
+        && isText(incoming().name, 1, 40)
+        && isModality(incoming().modality)
+        && incoming().slots is list
+        && incoming().slots.size() >= 4 && incoming().slots.size() <= 11
+        && validTimes();
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile();
+
+      match /teams/{teamId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTeam();
+
+        match /players/{playerId} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && validPlayer();
+        }
+
+        match /lineups/{lineupId} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && validLineup();
+        }
+      }
+
+      match /systems/{systemId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSystem();
+      }
+    }
+
+    // Todo lo demás está cerrado por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

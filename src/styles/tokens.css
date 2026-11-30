@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Tokens de diseño
+   Oscuro = pizarra de vestuario (por defecto). Claro = para usar a pleno sol.
+   El acento es "tiza amarilla" (#d4f65a), como la de marcar el campo.
+   ========================================================================== */
+
+:root {
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', 'Arial Narrow', sans-serif;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --chalk: #d4f65a;
+  --chalk-ink: #11160f;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 64px;
+  --sidenav-w: 252px;
+
+  /* Tema oscuro */
+  color-scheme: dark;
+  --bg: #0f1412;
+  --bg-elev: #131a17;
+  --surface: #18201c;
+  --surface-2: #1f2824;
+  --surface-3: #2a352f;
+  --seg-on: #34413a;
+  --line: rgba(229, 240, 233, 0.08);
+  --line-strong: rgba(229, 240, 233, 0.17);
+  --text: #edf2ee;
+  --text-2: #b2beb7;
+  --text-3: #7f8c85;
+  --accent: #d4f65a;
+  --accent-ink: #11160f;
+  --accent-soft: rgba(212, 246, 90, 0.12);
+  --accent-text: #d4f65a;
+  --danger: #ff6b5b;
+  --danger-soft: rgba(255, 107, 91, 0.14);
+  --warn: #ffb547;
+  --warn-soft: rgba(255, 181, 71, 0.15);
+  --ok: #7ee2a0;
+  --scrim: rgba(4, 7, 6, 0.62);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.025) inset;
+  --toast-bg: #26312b;
+  --pitch-grass: #24573a;
+  --pitch-a: #2b6a44;
+  --pitch-b: #2f7349;
+  --pitch-line: rgba(255, 255, 255, 0.76);
+}
+
+/* Tema claro: por preferencia del sistema o elegido a mano */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --bg: #f2f0e9;
+    --bg-elev: #f8f7f2;
+    --surface: #ffffff;
+    --surface-2: #ecebe3;
+    --surface-3: #e0ded3;
+    --seg-on: #ffffff;
+    --line: rgba(22, 30, 26, 0.1);
+    --line-strong: rgba(22, 30, 26, 0.2);
+    --text: #121815;
+    --text-2: #435049;
+    --text-3: #67736c;
+    --accent: #17432c;
+    --accent-ink: #f3f6ee;
+    --accent-soft: rgba(23, 67, 44, 0.09);
+    --accent-text: #1d6a3e;
+    --danger: #c43a2c;
+    --danger-soft: rgba(196, 58, 44, 0.1);
+    --warn: #9a5c00;
+    --warn-soft: rgba(214, 140, 0, 0.15);
+    --ok: #1f7a43;
+    --scrim: rgba(18, 24, 21, 0.42);
+    --shadow-pop: 0 18px 48px rgba(30, 40, 34, 0.22);
+    --shadow-card: 0 1px 2px rgba(20, 30, 25, 0.05);
+    --toast-bg: #18201c;
+    --pitch-grass: #2c6a43;
+    --pitch-a: #34794b;
+    --pitch-b: #388150;
+    --pitch-line: rgba(255, 255, 255, 0.86);
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f0e9;
+  --bg-elev: #f8f7f2;
+  --surface: #ffffff;
+  --surface-2: #ecebe3;
+  --surface-3: #e0ded3;
+  --seg-on: #ffffff;
+  --line: rgba(22, 30, 26, 0.1);
+  --line-strong: rgba(22, 30, 26, 0.2);
+  --text: #121815;
+  --text-2: #435049;
+  --text-3: #67736c;
+  --accent: #17432c;
+  --accent-ink: #f3f6ee;
+  --accent-soft: rgba(23, 67, 44, 0.09);
+  --accent-text: #1d6a3e;
+  --danger: #c43a2c;
+  --danger-soft: rgba(196, 58, 44, 0.1);
+  --warn: #9a5c00;
+  --warn-soft: rgba(214, 140, 0, 0.15);
+  --ok: #1f7a43;
+  --scrim: rgba(18, 24, 21, 0.42);
+  --shadow-pop: 0 18px 48px rgba(30, 40, 34, 0.22);
+  --shadow-card: 0 1px 2px rgba(20, 30, 25, 0.05);
+  --toast-bg: #18201c;
+  --pitch-grass: #2c6a43;
+  --pitch-a: #34794b;
+  --pitch-b: #388150;
+  --pitch-line: rgba(255, 255, 255, 0.86);
+}
