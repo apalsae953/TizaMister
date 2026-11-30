@@ -503,7 +503,31 @@ function EditorBoard({ uid, isGuest, team, players, initial }: BoardProps) {
     haptic(12)
   }
 
-  const drag = useBoardDrag({ pitchRef, onTap: handleTap, onDrop: handleDrop })
+  /**
+   * Lo que se ve encima de la ficha mientras se arrastra: la posición en la
+   * que va a quedar ("LD", "MC"...), "Cambio" si está encima de un compañero
+   * o "Campo completo" si ya no caben más.
+   */
+  const describeDrag = (source: DragSource, target: DropTarget): string | null => {
+    if (!target || source.kind === 'rival' || (source.kind === 'new' && source.side === 'rival')) return null
+    if (target.kind === 'slot') {
+      const other = doc.slots.find((s) => s.id === target.slotId)
+      if (!other) return null
+      if (source.kind === 'slot' && !doc.slots.find((s) => s.id === source.slotId)?.playerId) return null
+      return other.playerId ? 'Cambio' : other.label
+    }
+    if (target.kind === 'bench') return source.kind === 'player' ? null : 'Banquillo'
+    if (target.kind !== 'pitch') return null
+    if (source.kind === 'slot') {
+      return dragSlot(doc, source.slotId, target.x, target.y).slots.find((s) => s.id === source.slotId)?.label ?? null
+    }
+    const playerId = source.kind === 'player' ? source.playerId : '__nueva__'
+    const placed = benchToPitch(doc, playerId, target.x, target.y, cap)
+    if (!placed) return 'Campo completo'
+    return placed.slots.find((s) => s.playerId === playerId)?.label ?? null
+  }
+
+  const drag = useBoardDrag({ pitchRef, onTap: handleTap, onDrop: handleDrop, describe: describeDrag })
 
   // Tocar el césped con un jugador seleccionado lo mete donde se toca
   const onPitchClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -898,6 +922,7 @@ function EditorBoard({ uid, isGuest, team, players, initial }: BoardProps) {
       {drag.dragging &&
         createPortal(
           <div ref={drag.ghostRef} className="ghost" aria-hidden="true">
+            {drag.hint && <span className="ghost__hint">{drag.hint}</span>}
             {ghost}
           </div>,
           document.body,

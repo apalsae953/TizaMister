@@ -112,10 +112,12 @@
   transform: translateY(1px);
 }
 .token__name {
-  max-width: calc(var(--tk) * 2.4);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: calc(var(--tk) * 2.8);
   margin-top: 4px;
   padding: 2px 7px;
-  overflow: hidden;
   border-radius: 6px;
   background: rgba(9, 13, 11, 0.76);
   color: #f1f5f2;
@@ -123,7 +125,19 @@
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
+}
+.token__who {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+/* La posición, en tiza: siempre visible aunque el nombre se recorte */
+.token__pos {
+  flex: none;
+  color: #d4f65a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .token__disc--empty {
   background: rgba(255, 255, 255, 0.07);
@@ -225,6 +239,24 @@
     0 0 0 2px #fff,
     0 16px 32px rgba(0, 0, 0, 0.45);
   transform: scale(1.06);
+}
+/* Encima de la ficha arrastrada: dónde va a jugar ("LD") o "Cambio" */
+.ghost__hint {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #d4f65a;
+  color: #10170c;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
 }
 .ghost .token__name {
   position: absolute;

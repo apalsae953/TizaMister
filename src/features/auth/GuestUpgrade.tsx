@@ -17,6 +17,7 @@ export function GuestUpgrade({ onDone }: { onDone?: () => void }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [password2, setPassword2] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -51,6 +52,10 @@ export function GuestUpgrade({ onDone }: { onDone?: () => void }) {
     setError('')
     if (password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.')
+      return
+    }
+    if (password !== password2) {
+      setError('Las dos contraseñas no coinciden.')
       return
     }
     setBusy(true)
@@ -106,6 +111,15 @@ export function GuestUpgrade({ onDone }: { onDone?: () => void }) {
             hint="Al menos 8 caracteres"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <TextField
+            label="Repite la contraseña"
+            type="password"
+            autoComplete="new-password"
+            value={password2}
+            error={password2 && password2 !== password && password2.length >= password.length ? 'No coincide' : undefined}
+            onChange={(e) => setPassword2(e.target.value)}
             required
           />
           <Button type="submit" variant="primary" size="lg" block disabled={busy || !email}>

@@ -23,6 +23,8 @@ export function EmailAuthPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // Al crear la cuenta se escribe dos veces, para no equivocarse sin darse cuenta
+  const [password2, setPassword2] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -34,6 +36,10 @@ export function EmailAuthPage() {
     setInfo('')
     if (mode === 'register' && password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.')
+      return
+    }
+    if (mode === 'register' && password !== password2) {
+      setError('Las dos contraseñas no coinciden.')
       return
     }
     setBusy(true)
@@ -134,6 +140,24 @@ export function EmailAuthPage() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+              )}
+            </Field>
+          )}
+          {mode === 'register' && (
+            <Field
+              label="Repite la contraseña"
+              error={password2 && password2 !== password && password2.length >= password.length ? 'No coincide' : undefined}
+            >
+              {(id) => (
+                <input
+                  id={id}
+                  className="input"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
+                  required
+                />
               )}
             </Field>
           )}

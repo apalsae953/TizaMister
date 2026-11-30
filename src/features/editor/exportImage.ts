@@ -144,20 +144,35 @@ function drawToken(
     ctx.fillText('C', cx + r * 0.78, cy - r * 0.76)
   }
 
-  if (player?.name.trim()) {
-    const name = shortName(player.name, 14)
-    ctx.font = `600 ${Math.round(r * 0.62)}px ${BODY}`
-    const tw = Math.min(ctx.measureText(name).width, r * 3.4)
+  // Debajo: nombre y posición ("Unai POR"), o solo la posición si no tiene nombre
+  if (player) {
+    const nameFont = `600 ${Math.round(r * 0.62)}px ${BODY}`
+    const posFont = `700 ${Math.round(r * 0.64)}px ${DISPLAY}`
+    const name = player.name.trim() ? shortName(player.name, 12) : ''
+    ctx.font = nameFont
+    const nameText = name ? fit(ctx, name, r * 3) : ''
+    const nameW = name ? ctx.measureText(nameText).width : 0
+    ctx.font = posFont
+    const posW = ctx.measureText(label).width
+    const gap = name ? r * 0.26 : 0
+    const pad = r * 0.24
     const th = r * 0.92
-    const tx = cx - tw / 2 - r * 0.22
+    const tw = nameW + gap + posW + pad * 2
+    const tx = cx - tw / 2
     const ty = cy + r * 1.2
-    roundRect(ctx, tx, ty, tw + r * 0.44, th, th * 0.32)
+    roundRect(ctx, tx, ty, tw, th, th * 0.32)
     ctx.fillStyle = 'rgba(10,14,12,0.78)'
     ctx.fill()
-    ctx.fillStyle = TEXT
-    ctx.textAlign = 'center'
+    ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    ctx.fillText(fit(ctx, name, r * 3.4), cx, ty + th / 2 + 1)
+    if (name) {
+      ctx.font = nameFont
+      ctx.fillStyle = TEXT
+      ctx.fillText(nameText, tx + pad, ty + th / 2 + 1)
+    }
+    ctx.font = posFont
+    ctx.fillStyle = CHALK
+    ctx.fillText(label, tx + pad + nameW + gap, ty + th / 2 + 1)
   }
 }
 

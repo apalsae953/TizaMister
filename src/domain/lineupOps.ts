@@ -1,7 +1,7 @@
 import { LIMITS } from './limits'
 import { groupForLabel } from './positions'
 import type { LineupState, Slot, SystemSlot } from './types'
-import { clampCoord, inKeeperZone, zoneLabel } from './zones'
+import { clampCoord, labelAfterMove, zoneLabel } from './zones'
 
 // ---------------------------------------------------------------------------
 // Operaciones puras sobre una alineación. Nunca modifican el estado recibido:
@@ -53,15 +53,17 @@ export function moveSlot(state: LineupState, slotId: string, x: number, y: numbe
 }
 
 /**
- * Mueve una ficha arrastrada. Si entra en la portería pasa a ser el portero
- * (cambia de color) y si sale de ella deja de serlo.
+ * Mueve una ficha arrastrada y actualiza su demarcación si cambia de zona:
+ * en la portería pasa a ser el portero (cambia de color), en la banda
+ * izquierda de la defensa es LI, en ataque DC... (ver labelAfterMove).
  */
 export function dragSlot(state: LineupState, slotId: string, x: number, y: number): LineupState {
   const moved = moveSlot(state, slotId, x, y)
   const slot = moved.slots.find((s) => s.id === slotId)
   if (!slot) return state
-  if (inKeeperZone(slot.x, slot.y) === (slot.label === 'POR')) return moved
-  return mapSlots(moved, (s) => (s.id === slotId ? { ...s, label: zoneLabel(s.x, s.y) } : s))
+  const label = labelAfterMove(slot.label, slot.x, slot.y)
+  if (label === slot.label) return moved
+  return mapSlots(moved, (s) => (s.id === slotId ? { ...s, label } : s))
 }
 
 /** Quita una ficha del campo (su jugador, si lo hay, queda fuera de la convocatoria) */

@@ -59,8 +59,8 @@ export const Token = memo(function Token({
   const label = empty
     ? `Hueco libre, ${slot.label}`
     : `${player ? playerLabel(player) : 'Jugador'}${player?.number != null ? `, dorsal ${player.number}` : ''}, ${slot.label}${captain ? ', capitán' : ''}`
-  // Sin nombre, la ficha muestra solo el dorsal (como en una pizarra)
-  const name = player?.name.trim() ? shortName(player.name) : ''
+  // Debajo: nombre y posición ("Unai POR"); sin nombre, solo la posición
+  const name = player?.name.trim() ? shortName(player.name, 10) : ''
 
   return (
     <div
@@ -86,7 +86,10 @@ export const Token = memo(function Token({
             {status && !status.available && <span className="token__badge token__badge--out">!</span>}
             {player?.status === 'doubt' && <span className="token__badge token__badge--doubt">?</span>}
           </span>
-          {name && <span className="token__name">{name}</span>}
+          <span className="token__name">
+            {name && <span className="token__who">{name}</span>}
+            <span className="token__pos">{slot.label}</span>
+          </span>
         </>
       )}
     </div>

@@ -93,9 +93,16 @@ describe('dragSlot', () => {
     expect(next.slots[0].label).toBe('MC')
   })
 
-  it('fuera de la portería conserva su demarcación', () => {
-    const next = dragSlot(base(), 's1', 20, 60)
-    expect(next.slots[1].label).toBe('DFC')
+  it('si se mueve dentro de su zona conserva su demarcación', () => {
+    expect(dragSlot(base(), 's1', 40, 75).slots[1].label).toBe('DFC')
+    const withMco: LineupState = { ...base(), slots: [slot('s0', 'a', 50, 40, 'MCO')] }
+    expect(dragSlot(withMco, 's0', 46, 44).slots[0].label).toBe('MCO')
+  })
+
+  it('si cambia de línea o de banda toma la demarcación de la zona nueva', () => {
+    expect(dragSlot(base(), 's1', 12, 74).slots[1].label).toBe('LI')
+    expect(dragSlot(base(), 's1', 88, 50).slots[1].label).toBe('MD')
+    expect(dragSlot(base(), 's1', 50, 20).slots[1].label).toBe('DC')
   })
 })
 

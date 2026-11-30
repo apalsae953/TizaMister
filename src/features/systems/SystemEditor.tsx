@@ -94,7 +94,8 @@ function SystemBoard({ uid, teamId, existing, modality, initialName, base, custo
     if (target.kind === 'pitch') apply((s) => moveSlot(s, source.slotId, target.x, target.y))
     haptic(10)
   }
-  const drag = useBoardDrag({ pitchRef, onTap, onDrop })
+  // Aquí no hay jugadores que cambiar: soltar siempre mueve la posición
+  const drag = useBoardDrag({ pitchRef, onTap, onDrop, swaps: false })
 
   const others = useMemo(() => custom.filter((s) => s.modality === modality && s.id !== existing?.id), [custom, modality, existing])
 

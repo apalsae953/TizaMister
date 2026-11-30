@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addRival, freeSpot, mirror, moveRival, nextNumber, pickPlayerFor, removeRival, setRivalNumber } from './board'
 import type { LineupState, Player, Rival } from './types'
-import { zoneLabel } from './zones'
+import { labelAfterMove, zoneLabel } from './zones'
 
 const player = (id: string, number: number | null, position: Player['position'], status: Player['status'] = 'ok'): Player => ({
   id,
@@ -17,12 +17,27 @@ const player = (id: string, number: number | null, position: Player['position'],
 })
 
 describe('zoneLabel', () => {
-  it('da la demarcación según la altura en el campo', () => {
+  it('da la demarcación según la línea y la banda', () => {
     expect(zoneLabel(50, 92)).toBe('POR')
-    expect(zoneLabel(10, 92)).toBe('DFC')
+    expect(zoneLabel(10, 92)).toBe('LI')
     expect(zoneLabel(50, 70)).toBe('DFC')
+    expect(zoneLabel(90, 70)).toBe('LD')
+    expect(zoneLabel(15, 50)).toBe('MI')
     expect(zoneLabel(50, 50)).toBe('MC')
+    expect(zoneLabel(85, 50)).toBe('MD')
+    expect(zoneLabel(20, 20)).toBe('EI')
     expect(zoneLabel(50, 20)).toBe('DC')
+    expect(zoneLabel(80, 20)).toBe('ED')
+  })
+})
+
+describe('labelAfterMove', () => {
+  it('conserva las demarcaciones de sala, que no tienen banda', () => {
+    expect(labelAfterMove('ALA', 85, 50)).toBe('ALA')
+  })
+
+  it('el portero que sale de la portería deja de serlo', () => {
+    expect(labelAfterMove('POR', 50, 70)).toBe('DFC')
   })
 })
 
